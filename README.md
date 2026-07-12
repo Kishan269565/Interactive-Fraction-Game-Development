@@ -45,7 +45,7 @@ Or just play the [live GitHub Pages version](https://kishan269565.github.io/Inte
 
 | File | Description |
 |---|---|
-| `fraction-game.html` | The complete game — self-contained, single file |
+| `index.html` | The complete game — self-contained, single file |
 | `Slice-It-Design-Document.docx` | Design document covering mechanics, level progression, UI/UX, and accessibility notes |
 
 ## Design highlights
