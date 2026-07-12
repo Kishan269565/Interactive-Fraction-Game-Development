@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slice It! — Fraction Circle Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F3EFFF;
+    --bg-2: #E6DBFF;
+    --ink: #221B3C;
+    --piece: #FF8C42;
+    --piece-glow: #FFB27A;
+    --unshaded: #E7E1F7;
+    --unshaded-line: #C9BCEE;
+    --teal: #2EC4B6;
+    --gold: #FFD23F;
+    --coral: #FF5D5D;
+    --card: #FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, var(--bg-2), transparent 45%),
+      radial-gradient(circle at 90% 85%, #D8F6EF, transparent 40%),
+      var(--bg);
+    font-family:'Nunito', sans-serif;
+    color: var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 24px 16px;
+  }
+  .stage{
+    width:100%;
+    max-width:460px;
+  }
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom: 14px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size: 1.3rem;
+    color: var(--ink);
+  }
+  .brand .dot{
+    width:14px;height:14px;border-radius:50%;
+    background: var(--piece);
+    display:inline-block;
+    box-shadow: 0 0 0 4px var(--piece-glow);
+  }
+  .level-pill{
+    background: var(--card);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    box-shadow: 0 3px 0 rgba(34,27,60,0.08);
+  }
+  .card{
+    background: var(--card);
+    border-radius: 28px;
+    padding: 28px 22px 24px;
+    box-shadow: 0 12px 0 rgba(34,27,60,0.06), 0 20px 40px rgba(34,27,60,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+  .prompt{
+    text-align:center;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:600;
+    font-size: 1.05rem;
+    color: #5C5478;
+    margin-bottom: 6px;
+  }
+  .fraction{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    line-height: 1;
+    margin: 4px auto 18px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size: 2.4rem;
+  }
+  .fraction .num{ padding-bottom: 4px; }
+  .fraction .bar{
+    width: 46px;
+    height: 4px;
+    background: var(--piece);
+    border-radius: 4px;
+    margin: 2px 0;
+  }
+  .fraction .den{ padding-top: 4px; }
+
+  .pie-wrap{
+    display:flex;
+    justify-content:center;
+    margin: 6px 0 20px;
+  }
+  svg#pie{
+    filter: drop-shadow(0 10px 14px rgba(34,27,60,0.12));
+  }
+  .slice{
+    stroke: var(--card);
+    stroke-width: 3;
+    fill: var(--unshaded);
+    transition: fill 0.25s ease, transform 0.25s cubic-bezier(.34,1.56,.64,1);
+    transform-origin: center;
+    cursor: pointer;
+  }
+  .slice.filled{
+    fill: var(--piece);
+  }
+  .slice.pop{
+    animation: pop 0.35s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes pop{
+    0%{ transform: scale(1); }
+    45%{ transform: scale(1.09); }
+    100%{ transform: scale(1); }
+  }
+  .center-hole{
+    fill: var(--card);
+  }
+
+  .controls{
+    display:flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  button{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size: 1rem;
+    border: none;
+    border-radius: 16px;
+    padding: 14px 10px;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    letter-spacing: 0.2px;
+  }
+  button:active{ transform: translateY(2px); }
+  .btn-piece{
+    flex:1;
+    background: var(--unshaded);
+    color: var(--ink);
+    box-shadow: 0 4px 0 var(--unshaded-line);
+  }
+  .btn-piece:hover{ background: #ded4f7; }
+  .btn-remove{
+    box-shadow: 0 4px 0 #c99a72;
+    background: #FFD8B0;
+  }
+  .btn-add{
+    box-shadow: 0 4px 0 #c99a72;
+    background: var(--piece);
+    color: white;
+  }
+  .btn-next{
+    width:100%;
+    background: var(--gold);
+    color: var(--ink);
+    box-shadow: 0 4px 0 #d9ab00;
+    font-size: 1.05rem;
+    padding: 15px;
+    display:none;
+  }
+
+  .feedback{
+    text-align:center;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    min-height: 30px;
+    margin-bottom: 8px;
+    font-size: 1.05rem;
+  }
+  .feedback.correct{ color: #1f9188; }
+  .feedback.incorrect{ color: var(--coral); }
+
+  .mascot{
+    position:absolute;
+    top: 18px;
+    right: 20px;
+    font-size: 1.6rem;
+    transition: transform 0.3s ease;
+  }
+  .mascot.happy{ transform: scale(1.3) rotate(8deg); }
+  .mascot.sad{ transform: scale(1.1) rotate(-8deg); }
+
+  .progress{
+    display:flex;
+    gap: 6px;
+    justify-content:center;
+    margin-top: 16px;
+  }
+  .progress span{
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--unshaded-line);
+  }
+  .progress span.done{ background: var(--teal); }
+  .progress span.current{ background: var(--piece); }
+
+  canvas#confetti{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index: 50;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .slice, .slice.pop, .mascot{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="stage">
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> Slice It!</div>
+    <div class="level-pill" id="levelPill">Level 1 of 6</div>
+  </div>
+
+  <div class="card">
+    <span class="mascot" id="mascot">🙂</span>
+    <div class="prompt">Create this fraction</div>
+    <div class="fraction">
+      <span class="num" id="numLabel">1</span>
+      <span class="bar"></span>
+      <span class="den" id="denLabel">2</span>
+    </div>
+
+    <div class="pie-wrap">
+      <svg id="pie" width="220" height="220" viewBox="0 0 220 220"></svg>
+    </div>
+
+    <div class="controls">
+      <button class="btn-piece btn-remove" id="removeBtn">− Piece</button>
+      <button class="btn-piece btn-add" id="addBtn">+ Piece</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="btn-next" id="nextBtn">Next Level →</button>
+
+    <div class="progress" id="progress"></div>
+  </div>
+</div>
+
+<script>
+// ---------- Levels ----------
+// Levels array: each level = { num, den } describing the target fraction
+// (num pieces shaded out of den total pieces). Difficulty ramps by
+// increasing denominator and varying numerator across the six levels.
+const LEVELS = [
+  {num:1, den:2},
+  {num:1, den:4},
+  {num:3, den:4},
+  {num:2, den:6},
+  {num:5, den:8},
+  {num:3, den:5},
+];
+
+let levelIndex = 0;
+let shaded = 0;
+let locked = false; // locked after correct, waiting for Next
+
+const pieSvg = document.getElementById('pie');
+const numLabel = document.getElementById('numLabel');
+const denLabel = document.getElementById('denLabel');
+const feedback = document.getElementById('feedback');
+const mascot = document.getElementById('mascot');
+const levelPill = document.getElementById('levelPill');
+const nextBtn = document.getElementById('nextBtn');
+const addBtn = document.getElementById('addBtn');
+const removeBtn = document.getElementById('removeBtn');
+const progressEl = document.getElementById('progress');
+
+// ---------- Simple sound (WebAudio, no assets needed) ----------
+let actx;
+function ac(){ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); return actx; }
+function tone(freq, dur, type='sine', vol=0.15){
+  try{
+    const ctx = ac();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.value = vol;
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.stop(ctx.currentTime + dur);
+  }catch(e){}
+}
+function sfxClick(){ tone(520, 0.09, 'triangle', 0.12); }
+function sfxCorrect(){ tone(660,0.12,'sine',0.15); setTimeout(()=>tone(880,0.18,'sine',0.15),110); setTimeout(()=>tone(1180,0.22,'sine',0.15),220); }
+function sfxIncorrect(){ tone(220,0.18,'sawtooth',0.12); setTimeout(()=>tone(160,0.22,'sawtooth',0.12),120); }
+
+// ---------- Pie rendering ----------
+function polarPoint(cx, cy, r, angleDeg){
+  const a = (angleDeg - 90) * Math.PI / 180;
+  return [cx + r*Math.cos(a), cy + r*Math.sin(a)];
+}
+function sliceCells(){
+  return Array.from(pieSvg.querySelectorAll('.slice'));
+}
+
+function buildPie(n){
+  pieSvg.innerHTML = '';
+  const cx=110, cy=110, r=100;
+  const step = 360/n;
+  for(let i=0;i<n;i++){
+    const start = i*step;
+    const end = start+step;
+    const [x1,y1] = polarPoint(cx,cy,r,start);
+    const [x2,y2] = polarPoint(cx,cy,r,end);
+    const largeArc = step > 180 ? 1 : 0;
+    const d = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d', d);
+    path.setAttribute('class','slice');
+    path.dataset.index = i;
+    path.addEventListener('click', ()=> onSliceClick(i));
+    pieSvg.appendChild(path);
+  }
+}
+
+// A slice can only be toggled through the "active edge" of the fan:
+// clicking the next empty slice acts like Add Piece, clicking the most
+// recently filled slice acts like Remove Piece. This keeps direct-tap
+// interaction consistent with the Add/Remove button rules below.
+function onSliceClick(i){
+  if(locked) return;
+  const cells = sliceCells();
+  const cell = cells[i];
+  const isFilled = cell.classList.contains('filled');
+  if(isFilled && i === lastFilledIndex()){
+    removePiece();
+  } else if(!isFilled && i === firstUnfilledIndex()){
+    addPiece();
+  }
+}
+
+function firstUnfilledIndex(){
+  const cells = sliceCells();
+  for(let i=0;i<cells.length;i++){ if(!cells[i].classList.contains('filled')) return i; }
+  return -1;
+}
+function lastFilledIndex(){
+  const cells = sliceCells();
+  for(let i=cells.length-1;i>=0;i--){ if(cells[i].classList.contains('filled')) return i; }
+  return -1;
+}
+
+// Add Piece button rule (per spec): find the first unshaded piece and
+// apply the shading material to it, then immediately re-check the answer.
+function addPiece(){
+  if(locked) return;
+  const cells = sliceCells();
+  const i = firstUnfilledIndex();
+  if(i === -1) return;
+  cells[i].classList.add('filled');
+  cells[i].classList.add('pop');
+  setTimeout(()=>cells[i].classList.remove('pop'), 350);
+  shaded++;
+  sfxClick();
+  evaluateImmediate();
+}
+
+// Remove Piece button rule (per spec): find the last shaded piece and
+// remove the shading material from it, then immediately re-check the answer.
+function removePiece(){
+  if(locked) return;
+  const i = lastFilledIndex();
+  if(i === -1) return;
+  const cells = sliceCells();
+  cells[i].classList.remove('filled');
+  cells[i].classList.add('pop');
+  setTimeout(()=>cells[i].classList.remove('pop'), 350);
+  shaded--;
+  sfxClick();
+  evaluateImmediate();
+}
+
+function clearFeedback(){
+  feedback.textContent='';
+  feedback.className='feedback';
+  mascot.textContent='🙂';
+  mascot.className='mascot';
+}
+
+// Resets the board for a given level index: rebuilds the pie with the
+// right number of slices, clears shading/feedback, and shows progress.
+function loadLevel(idx){
+  locked = false;
+  shaded = 0;
+  const lvl = LEVELS[idx];
+  numLabel.textContent = lvl.num;
+  denLabel.textContent = lvl.den;
+  buildPie(lvl.den);
+  clearFeedback();
+  levelPill.textContent = `Level ${idx+1} of ${LEVELS.length}`;
+  nextBtn.style.display = 'none';
+  renderProgress(idx);
+}
+
+function renderProgress(idx){
+  progressEl.innerHTML='';
+  LEVELS.forEach((_,i)=>{
+    const span = document.createElement('span');
+    if(i<idx) span.className='done';
+    if(i===idx) span.className='current';
+    progressEl.appendChild(span);
+  });
+}
+
+// Feedback Mechanism (per spec): runs after every single Add/Remove
+// action — not behind a separate "check" step — and tells the player
+// straight away whether their current fraction is correct or incorrect.
+function evaluateImmediate(){
+  const lvl = LEVELS[levelIndex];
+
+  if(shaded === lvl.num){
+    // Correct: matches target exactly.
+    feedback.textContent = 'Yes! That\'s the right fraction 🎉';
+    feedback.className = 'feedback correct';
+    mascot.textContent = '🤩';
+    mascot.className = 'mascot happy';
+    sfxCorrect();
+    burstConfetti();
+    locked = true;
+    nextBtn.style.display = (levelIndex < LEVELS.length-1) ? 'block' : 'none';
+    if(levelIndex === LEVELS.length-1){
+      feedback.textContent = 'You finished every level! 🏆';
+    }
+    return;
+  }
+
+  if(shaded === 0){
+    // Nothing shaded yet: neutral starting state, not an "incorrect" buzz.
+    clearFeedback();
+    return;
+  }
+
+  // Any other shaded count is incorrect relative to the target right now.
+  feedback.textContent = `Not yet — that's ${shaded}/${lvl.den}. Keep adjusting!`;
+  feedback.className = 'feedback incorrect';
+  mascot.textContent = '😅';
+  mascot.className = 'mascot sad';
+  sfxIncorrect();
+}
+
+addBtn.addEventListener('click', addPiece);
+removeBtn.addEventListener('click', removePiece);
+nextBtn.addEventListener('click', ()=>{
+  levelIndex = Math.min(levelIndex+1, LEVELS.length-1);
+  loadLevel(levelIndex);
+});
+
+loadLevel(0);
+
+// ---------- Confetti ----------
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+function resize(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+let particles = [];
+function burstConfetti(){
+  const colors = ['#FF8C42','#2EC4B6','#FFD23F','#FF5D5D','#8C6BFF'];
+  const originX = window.innerWidth/2;
+  const originY = window.innerHeight/2 - 100;
+  for(let i=0;i<70;i++){
+    particles.push({
+      x: originX, y: originY,
+      vx: (Math.random()-0.5)*8,
+      vy: Math.random()*-8 - 2,
+      size: Math.random()*6+4,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      rot: Math.random()*360,
+      vr: (Math.random()-0.5)*10,
+      life: 0
+    });
+  }
+  if(!animating) animate();
+}
+let animating = false;
+function animate(){
+  animating = true;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    p.vy += 0.25;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rot += p.vr;
+    p.life++;
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    ctx.rotate(p.rot*Math.PI/180);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+    ctx.restore();
+  });
+  particles = particles.filter(p=> p.life < 140 && p.y < canvas.height+40);
+  if(particles.length>0){
+    requestAnimationFrame(animate);
+  } else {
+    animating = false;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+}
+</script>
+</body>
+</html>
