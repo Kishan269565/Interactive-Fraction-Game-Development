@@ -4,7 +4,7 @@ An interactive HTML/CSS/JavaScript mini-game that teaches fractions by having
 players build them directly on a pie chart, made for the ConveGenius.AI
 Product Intern assignment.
 
-**[▶ Play the live version](#)** *(add your GitHub Pages link here once enabled)*
+**[▶ Play the live version](#)** *(https://kishan269565.github.io/Interactive-Fraction-Game-Development/)*
 
 ---
 
